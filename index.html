@@ -145,7 +145,7 @@ h3.sm{font-size:15px;margin:16px 0 8px}
 <p class="privacy" role="note">입력한 정보는 계산식으로만 사용되고 따로 저장되지 않습니다.  편집 중 페이지를 떠나는 경우에는 다시 초기화됩니다.</p>
 <header class="top"><div class="wrap">
  <form id="f" autocomplete="off" role="search">
-  <input id="addr" type="text" enterkeyhint="search" placeholder="후보지 주소 (예: 학동로 518)" aria-label="후보지 주소">
+  <input id="addr" type="text" enterkeyhint="search" placeholder="주소입력" aria-label="후보지 주소">
   <button id="go" type="submit">분석하기</button>
  </form>
 </div></header>
@@ -559,7 +559,7 @@ let mapRT=0;const mapRO=new ResizeObserver(()=>{clearTimeout(mapRT);mapRT=setTim
 
 $("f").addEventListener("submit",e=>{e.preventDefault();$("addr").blur();run($("addr").value);});
 renderRecent();
-{const r=store.get("sbx_recent")||[];if(r[0]){D=r[0];$("addr").value=D.addr;renderStores();}else $("addr").value="서울 강남구 학동로 518";}
+{const r=store.get("sbx_recent")||[];if(r[0]){D=r[0];$("addr").value=D.addr;renderStores();}}
 calc();
 $("anlBtn").addEventListener("click",()=>{const m=$("anlMsg");
  if(!D||!D.stores){m.textContent="후보지 주소를 먼저 분석하세요.";$("addr").focus();return;}
