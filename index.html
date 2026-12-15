@@ -60,6 +60,7 @@ button{cursor:pointer}button:disabled{opacity:.55;cursor:default}
 .anl{display:block;width:100%;min-height:50px;margin-top:10px;border:0;border-radius:12px;background:var(--g);color:#fff;font-size:17px;font-weight:700}
 #anlMsg{margin:8px 0 0;font-size:14px;color:var(--gt);font-weight:600}
 .ctrls label.cm b{color:var(--gt)}
+.privacy{margin:0;padding:9px 16px;background:var(--pale);color:var(--gt);font-size:14px;font-weight:600;line-height:1.5;text-align:center;border-bottom:1px solid var(--line)}
 .add{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;border:1.5px dashed var(--line);border-radius:12px;background:var(--bg);color:var(--gt);font-weight:700}
 .answer{padding:18px;border-radius:18px;background:var(--pale)}
 .answer .l{font-size:15px;font-weight:700;color:var(--gt)}
@@ -140,6 +141,7 @@ h3.sm{font-size:15px;margin:16px 0 8px}
 </style>
 </head>
 <body>
+<p class="privacy" role="note">입력한 정보는 계산식으로만 사용되고 따로 저장되지 않습니다.  편집 중 페이지를 떠나는 경우에는 다시 초기화됩니다.</p>
 <header class="top"><div class="wrap">
  <form id="f" autocomplete="off" role="search">
   <input id="addr" type="text" enterkeyhint="search" placeholder="후보지 주소 (예: 학동로 518)" aria-label="후보지 주소">
