@@ -56,6 +56,7 @@ button{cursor:pointer}button:disabled{opacity:.55;cursor:default}
 .st .out b{font-size:15px}
 .chk{display:flex!important;align-items:center;gap:8px;min-height:46px}
 .chk input{width:22px!important;height:22px;min-height:0!important}
+.st .sh .del{margin-left:8px;padding:2px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--mute);font-size:12.5px;font-weight:600;cursor:pointer;vertical-align:2px}.st .sh .del:hover{color:#b3261e;border-color:#b3261e}
 .tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:6px;background:var(--pale);color:var(--gt);font-size:12px;font-weight:700;vertical-align:2px}
 .anl{display:block;width:100%;min-height:50px;margin-top:10px;border:0;border-radius:12px;background:var(--g);color:#fff;font-size:17px;font-weight:700}
 #anlMsg{margin:8px 0 0;font-size:14px;color:var(--gt);font-weight:600}
@@ -203,12 +204,12 @@ h3.sm{font-size:15px;margin:16px 0 8px}
 
  <section class="step" aria-labelledby="s4">
   <h2 id="s4"><i>4</i>매장별 카니발 예측</h2>
-  <p class="note">후보지와의 직선 거리 구간별 잠식률(가정값)을 매장 ADS(딜리버스 제외)에 곱한 하루 잠식액. 2단계에서 카니발 예측(일, 천원)을 직접 넣은 매장은 그 값 사용. 월 잠식 = 일 잠식 × 영업일수. 잠식률은 아래 가정값에서 조정.</p>
-  <div style="overflow-x:auto"><table id="canT"><thead><tr><th>매장</th><th>거리</th><th>현 ADS</th><th>잠식률</th><th>일 잠식</th><th>오픈 후 ADS</th></tr></thead><tbody><tr><td colspan="6" class="note">매장 입력 후 표시.</td></tr></tbody></table></div>
+  <p class="note">후보지와의 도보 거리 구간별 잠식률(가정값)을 매장 ADS(딜리버스 제외)에 곱한 하루 잠식액. 2단계에서 카니발 예측(일, 천원)을 직접 넣은 매장은 그 값 사용. 월 잠식 = 일 잠식 × 영업일수. 잠식률은 아래 가정값에서 조정. 도보 거리를 못 받은 매장은 직선 거리로 대신 계산하고 "직선 대체"로 표시. 매장 찾기 반경과 예측 거리 가중은 직선 거리 그대로.</p>
+  <div style="overflow-x:auto"><table id="canT"><thead><tr><th>매장</th><th>카니발 거리</th><th>현 ADS</th><th>잠식률</th><th>일 잠식</th><th>오픈 후 ADS</th></tr></thead><tbody><tr><td colspan="6" class="note">매장 입력 후 표시.</td></tr></tbody></table></div>
   <h3 class="sm">지도 <small class="note" id="mapCap"></small></h3>
   <div class="map" style="position:relative"><img id="mapBg" alt="" hidden style="position:absolute;inset:0;width:100%;height:100%;display:block"><svg id="map" style="position:relative" role="img" aria-label="후보지와 인근 스타벅스 위치 지도"></svg></div>
   <div class="legend"><span><i class="lg" style="background:#e3120b"></i>후보지</span><span><i class="lg" style="background:#00704a"></i>스타벅스</span><span><i class="lg" style="background:var(--slate);border-radius:2px"></i>지하철역</span><span>원: 직선 <span class="ringsTxt">300m·500m</span></span></div>
-  <p class="note">매출 입력한 매장만 이름표 표시. 금액: 딜리버스 제외 ADS(하루 매출), 현재 → 후보지 오픈 후(잠식 반영). 입력 전에는 매장 이름·거리만 표시. 위치는 카카오 지도 장소 검색, 거리는 직선. 바탕 지도 © OpenStreetMap contributors.</p>
+  <p class="note">매출 입력한 매장만 이름표 표시. 금액: 딜리버스 제외 ADS(하루 매출), 현재 → 후보지 오픈 후(잠식 반영). 입력 전에는 매장 이름·거리만 표시. 위치는 카카오 지도 장소 검색. 이름 옆 거리는 카니발 거리(OSM 도보, 못 받은 매장은 직선, * 표시). 원은 직선 반경. 바탕 지도·도보 경로 © OpenStreetMap contributors, 도보 경로 FOSSGIS routing.openstreetmap.de. <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">지도 오류 알리기</a></p>
   <button type="button" class="repBtn" id="mapBtn">지도 다운로드 (JPG)</button><p class="note" id="mapMsg" role="status" aria-live="polite"></p>
  </section>
 
@@ -252,9 +253,9 @@ h3.sm{font-size:15px;margin:16px 0 8px}
      <li>면적 배수: 상권조사 앱 식 1.1 × (평 ÷ 25)^0.232, 5~200평. 후보지·매장 둘 다 입력 시만 적용</li>
      <li>좌석 배수: 평당 좌석 1.5석 미만 ×0.95, 1.5~2.5석 ×1.0, 2.5석 초과 ×1.05 (상권조사 앱 가정값). 둘 다 입력 시만 적용</li>
      <li>나란히 보기 (상권조사 앱 방식, 참고) = 시도 비알코올 음료점업 사업체당 월매출(KOSIS 서비스업조사 2024) × 커피(외식) 물가 2024 평균 대비 2026년 11월 × 후보지 입지 지수 × 면적 배수(비우면 25평) × 좌석 배수. 대형 브랜드 배수(×2)는 뺌. 상권유형·경쟁·아파트·층은 반영 안 함(×1). 매장 매출 입력과 무관, 총매출 기준</li>
-     <li>카니발(일) = 매장 ADS(딜리버스 제외) × 거리 구간 잠식률. 카니발 예측(일, 천원)을 직접 넣은 매장은 입력값 × 1,000원 사용. 오픈 후 ADS = 현 ADS − 일 잠식. 월 잠식 = 일 잠식 × 영업일수. 순증 = 후보지 ADS − 잠식 합계</li>
+     <li>카니발(일) = 매장 ADS(딜리버스 제외) × 도보 거리 구간 잠식률 (도보 거리를 못 받은 매장은 직선 거리). 도보 거리가 반경보다 길면 다음 구간 잠식률 적용. 카니발 예측(일, 천원)을 직접 넣은 매장은 입력값 × 1,000원 사용. 오픈 후 ADS = 현 ADS − 일 잠식. 월 잠식 = 일 잠식 × 영업일수. 순증 = 후보지 ADS − 잠식 합계</li>
      <li>생활인구·직장인구는 서울만, 역 승하차는 수도권만. 그 밖은 ×1.0</li>
-     <li>매장 위치·거리: 카카오 지도 장소 검색(스타벅스, 최대 45곳) 좌표의 직선 거리. 누락 매장은 직접 추가 가능</li><li>역 거리도 직선 거리. 도보 거리를 쓰는 Claude 버전보다 역 거리 배수가 후하게 나올 수 있으나, 후보지와 매장 모두 같은 기준이라 비교 영향은 작음</li>
+     <li>매장 위치·거리: 카카오 지도 장소 검색(스타벅스, 최대 45곳). 반경·예측 가중은 좌표의 직선 거리, 카니발은 OSM 도보 거리(FOSSGIS 공개 서버, 좌표만 보냄, 분석 1번에 요청 1번). 서버 응답 없으면 직선 거리로 대신 계산. 누락 매장은 직접 추가 가능</li><li>역 거리도 직선 거리. 도보 거리를 쓰는 Claude 버전보다 역 거리 배수가 후하게 나올 수 있으나, 후보지와 매장 모두 같은 기준이라 비교 영향은 작음</li>
      <li>모든 배수·잠식률·유형 계수는 가정값, 실제 출점 결과로 검증 안 됨</li>
      <li>회사 매출 자료는 페이지에 없음. 입력한 매출·평수·카니발 값은 저장하지 않고 화면 계산에만 씀. 페이지를 떠나면 지워짐. 카카오·지도 쪽으로 보내지 않음</li>
     </ul>
@@ -392,6 +393,16 @@ function idxOf(pt){if(!pt)return{v:1,parts:[]};const P=[];
  if(pt.work>0){const f=pick(F.work,pt.work);P.push(["직장인구",f[1],`500m 약 ${fmtN(pt.work)}명`]);}else P.push(["직장인구",1,"서울만"]);
  return{v:P.reduce((a,p)=>a*p[1],1),parts:P};}
 
+// OSM 도보 거리: FOSSGIS 공개 서버(routing.openstreetmap.de), 좌표만 보냄. 분석 1번에 요청 1번, 초당 1회 이하
+let osmLast=0;
+async function osmWalk(o,ss){const list=ss.filter(s=>s.ep).slice(0,99);if(!list.length)return 0;
+ const wait=1100-(Date.now()-osmLast);if(wait>0)await new Promise(r=>setTimeout(r,wait));osmLast=Date.now();
+ const pts=[o,...list.map(s=>s.ep)].map(p=>(+p[1]).toFixed(6)+","+(+p[0]).toFixed(6)).join(";");
+ const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);
+ try{const r=await fetch(`https://routing.openstreetmap.de/routed-foot/table/v1/foot/${pts}?sources=0&annotations=distance`,{signal:ac.signal});
+  const j=await r.json(),d=j&&j.code==="Ok"&&j.distances&&j.distances[0];if(!d)return 0;let n=0;
+  list.forEach((s,i)=>{const m=d[i+1];if(m!=null&&isFinite(m)){s.walkM=Math.round(m);n++;}});return n;}
+ catch(e){return 0;}finally{clearTimeout(tm);}}
 // ---- 분석 ----
 let busy=false;
 async function run(addr){
@@ -404,12 +415,14 @@ async function run(addr){
   const [cpt,found]=await Promise.all([pointOf(k,c.lat,c.lng,sido),kwNear(k,["스타벅스","스타벅스 리저브","스타벅스 DT"],c.lat,c.lng,R2)]);
   let stores=found.filter(p=>isSb(p)&&p.line<=R2).map(p=>({key:"k"+p.id,id:p.id,name:p.name,addr:p.addr,full:p.full,d:Math.round(hav(c.lat,c.lng,p.lat,p.lng)),ep:[p.lat,p.lng]}));
   stores.sort((a,b)=>a.d-b.d);
+  setStatus(`매장 ${stores.length}곳 도보 거리 재는 중… (OSM)`);
+  const nw=await osmWalk([c.lat,c.lng],stores);
   let done=0;setStatus(`매장 ${stores.length}곳의 입지 지수 계산 중…`);
   await pool(stores,3,async s=>{s.pt=await pointOf(k,s.ep[0],s.ep[1],sidoOf(s.full)||sido);done++;setStatus(`매장 입지 지수 계산 중… ${done}/${stores.length}`);});
   const manual=D&&D.addr===addr?D.stores.filter(s=>s.manual):[];
   D={addr,at:Date.now(),org:[c.lat,c.lng],cand:cpt,stores:[...stores,...manual]};
   saveRecent();renderStores();calc();
-  setStatus(`${addr} 분석 완료. 반경 ${fmtD(R2)} 안 스타벅스 ${stores.length}곳. 2단계에서 매장별 ADT·AT 입력 필요.`);
+  setStatus(`${addr} 분석 완료. 반경 ${fmtD(R2)} 안 스타벅스 ${stores.length}곳, 도보 거리 ${nw}곳${nw<stores.length?" (나머지는 직선으로 카니발 계산)":""}. 2단계에서 매장별 ADT·AT 입력 필요.`);
  }catch(e){setStatus(ERR[e&&e.code]||"카카오 지도 호출 중 문제 발생. 잠시 후 재시도 필요.");}
  busy=false;$("go").disabled=false;}
 function saveRecent(){const r=(store.get("sbx_recent")||[]).filter(x=>x.addr!==D.addr);r.unshift(D);store.set("sbx_recent",r.slice(0,8));renderRecent();}
@@ -420,7 +433,7 @@ $("recent").addEventListener("click",e=>{const b=e.target.closest("button");if(!
 function renderStores(){const el=$("stores");
  if(!D||!D.stores.length){el.innerHTML=`<p class="note">${D?"반경 안 스타벅스 못 찾음. 직접 추가 가능.":"후보지 주소 분석 후 반경 <span class=\"rad\">"+fmtD(A.rad)+"</span> 안 매장 표시."}</p>`;return;}
  el.innerHTML=D.stores.map((s,i)=>{const v=inGet(s);const o=(k,ph,step)=>`<input data-k="${k}" type="number" inputmode="decimal" min="0"${step?` step="${step}"`:""} placeholder="${ph}" value="${esc(v[k]??"")}">`;
-  return `<article class="st${v.off?" off":""}" data-i="${i}"><div class="sh"><b>${esc(s.name)}${s.manual?'<span class="tag">직접 추가</span>':""}</b><span>${s.manual?"직선 "+fmtD(s.d)+" (입력값)":`직선 ${fmtD(s.d)}`}</span></div>
+  return `<article class="st${v.off?" off":""}" data-i="${i}"><div class="sh"><b>${esc(s.name)}${s.manual?'<span class="tag">직접 추가</span><button type="button" class="del" data-del="1" aria-label="이 매장 칸 삭제">삭제</button>':""}</b><span>${s.manual?"직선 "+fmtD(s.d)+" (입력값)":`직선 ${fmtD(s.d)} · ${s.walkM!=null?"도보 "+fmtD(s.walkM):"도보 못 받음, 직선으로 카니발 계산"}`}</span></div>
   <div class="ctrls">
    <label><b>유형</b><select data-k="ty">${TYPES.map(t=>`<option value="${t[0]}"${v.ty===t[0]?" selected":""}>${t[1]}</option>`).join("")}</select></label>
    <label><b>ADT (명)</b>${o("adt","일평균 객수")}</label>
@@ -438,6 +451,8 @@ $("stores").addEventListener("input",e=>{const t=e.target,k=t.dataset.k;if(!k||!
  else if(k==="off"){inSet(s,"off",t.checked);a.classList.toggle("off",t.checked);}
  else inSet(s,k,t.value);
  calc();});
+$("stores").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b||!D)return;const a=b.closest(".st"),s=D.stores[+a.dataset.i];if(!s||!s.manual)return;
+ D.stores.splice(+a.dataset.i,1);const all=inAll();delete all[s.key];store.set(INK,all);saveRecent();renderStores();calc();});
 $("addSt").addEventListener("click",()=>{if(!D)D={addr:$("addr").value.trim()||"주소 미입력",at:Date.now(),org:null,cand:null,stores:[]};
  const n=D.stores.filter(s=>s.manual).length+1;D.stores.push({key:"m"+Date.now(),name:`직접 추가 매장 ${n}`,addr:"",d:500,manual:true,pt:null});renderStores();calc();
  const last=$("stores").lastElementChild;if(last){const i=last.querySelector('[data-k="adt"]');if(i)i.focus();}});
@@ -445,17 +460,20 @@ $("addSt").addEventListener("click",()=>{if(!D)D={addr:$("addr").value.trim()||"
 // ---- 계산 ----
 let R=null;
 function rt(o){const f=x=>(x*100).toFixed(x*100%1?1:0)+"%";return o.man?(o.ok&&o.ads>0?f(o.ca/o.ads)+" (입력)":"입력"):f(o.r);}
-function canRate(d){if(d==null||d>A.rad)return 0;const b=A.can.find(c=>d<=c[0]);return b?b[1]/100:0;}
+function canRate(d){if(d==null)return 0;const b=A.can.find(c=>d<=c[0]);return b?b[1]/100:0;}
+// 카니발 거리: 도보 거리, 못 받은 매장은 직선 거리 (매장 찾기 반경·예측 가중은 직선 그대로)
+const cdOf=s=>s.walkM!=null?s.walkM:s.d,cdTag=s=>s.walkM!=null?"도보":s.manual?"직선 입력":"직선 대체";
+function canBands(){const mx=Math.max(A.rad,...((D&&D.stores)||[]).map(cdOf).filter(x=>x!=null));return A.can.filter((c,i)=>i===0||A.can[i-1][0]<mx);}
 function calc(){
  const cty=$("c_ty").value,cpy=num($("c_py").value),cseat=num($("c_seat").value),cdv=$("c_dv").value,cddIn=num($("c_dd").value);
  const ci=idxOf(D&&D.cand),out=[];
  if(D)D.stores.forEach((s,i)=>{const v=inGet(s),adt=num(v.adt),at=num(v.at),dd=v.dv==="n"?0:Math.max(0,num(v.dd)||0),py=num(v.py),seat=num(v.seat);
   const ok=adt>0&&at>0,ads=ok?adt*at:null,net=ok?ads*A.days:null,tot=ok?net+dd*A.days:null,ix=s.manual?null:idxOf(s.pt);
-  const r=canRate(s.d),cm=num(v.cm),man=cm!=null&&cm>=0,ca=man?cm*1000:ok?ads*r:null,cann=ca!=null?ca*A.days:null,use=ok&&!v.off&&s.d!=null&&s.d<=A.rad;
+  const cd=cdOf(s),ct=cdTag(s),r=canRate(cd),cm=num(v.cm),man=cm!=null&&cm>=0,ca=man?cm*1000:ok?ads*r:null,cann=ca!=null?ca*A.days:null,use=ok&&!v.off&&s.d!=null&&s.d<=A.rad;
   let conv=null,why=[];
   if(use){const tyf=A.ty[v.ty]||1,ir=ix?ci.v/ix.v:1,am=cpy>0&&py>0?pyMul(cpy)/pyMul(py):1,sm=cpy>0&&py>0&&cseat>0&&seat>0?seatMul(cseat,cpy)/seatMul(seat,py):1,ct=A.ty[cty]||1;
    conv=net/tyf*ir*am*sm*ct;why=[`÷ 유형 ${tyf}`,`× 입지 지수 비 ${ir.toFixed(3)}${ix?"":" (직접 추가, 1로 계산)"}`,`× 면적 ${am.toFixed(3)}${am===1&&!(cpy>0&&py>0)?" (평수 미입력)":""}`,`× 좌석 ${sm.toFixed(3)}${sm===1&&!(cseat>0&&seat>0&&cpy>0&&py>0)?" (미입력)":""}`,`× 후보지 유형 ${ct}`];}
-  out.push({s,i,v,ok,ads,net,tot,dd,r,man,ca,cann,use,conv,why,ix,w:use?1/Math.max(200,s.d):0});});
+  out.push({s,i,v,ok,ads,net,tot,dd,r,cd,ct,man,ca,cann,use,conv,why,ix,w:use?1/Math.max(200,s.d):0});});
  const used=out.filter(o=>o.use),W=used.reduce((a,o)=>a+o.w,0);
  const net=W?used.reduce((a,o)=>a+o.conv*o.w,0)/W:null;
  const cdd=cdv==="n"?0:Math.max(0,cddIn||0);
@@ -463,7 +481,7 @@ function calc(){
  R={net,tot,cdd,canSum,out,used,ci,cty,cpy,cseat,cdv};
  // 매장별 결과
  out.forEach(o=>{const el=$("o_"+o.i);if(!el)return;
-  el.innerHTML=o.ok?`ADS <b>${wn(o.ads)}</b> · 월 순매출 <b>${wn(o.net)}</b> · 총매출 ${wn(o.tot)}<br><span class="note">${o.v.off?"계산 제외":o.s.d>A.rad?"비교 반경 밖, 예측 미반영":`후보지 환산 ${wn(o.conv)} · 비중 ${Math.round(o.w/W*100)}%`} · 잠식률 ${rt(o)} → 일 ${wn(o.ca)} (월 ${wn(o.cann)})${o.man?" · 카니발 직접 입력":""}${o.ix?` · 입지 지수 ${o.ix.v.toFixed(3)}`:""}</span>`:`<span class="note">ADT·AT 입력 시 계산${o.ix?` · 입지 지수 ${o.ix.v.toFixed(3)}`:""} · ${o.man?`카니발 직접 입력 일 ${wn(o.ca)}`:"잠식률 "+rt(o)}</span>`;});
+  el.innerHTML=o.ok?`ADS <b>${wn(o.ads)}</b> · 월 순매출 <b>${wn(o.net)}</b> · 총매출 ${wn(o.tot)}<br><span class="note">${o.v.off?"계산 제외":o.s.d>A.rad?"비교 반경 밖, 예측 미반영":`후보지 환산 ${wn(o.conv)} · 비중 ${Math.round(o.w/W*100)}%`} · 잠식률 ${rt(o)}${o.man?"":` (${o.ct} ${fmtD(o.cd)} 기준)`} → 일 ${wn(o.ca)} (월 ${wn(o.cann)})${o.man?" · 카니발 직접 입력":""}${o.ix?` · 입지 지수 ${o.ix.v.toFixed(3)}`:""}</span>`:`<span class="note">ADT·AT 입력 시 계산${o.ix?` · 입지 지수 ${o.ix.v.toFixed(3)}`:""} · ${o.man?`카니발 직접 입력 일 ${wn(o.ca)}`:"잠식률 "+rt(o)+" ("+o.ct+" "+fmtD(o.cd)+" 기준)"}</span>`;});
  // 3단계
  $("candWhy").textContent=cdv==="n"?"딜리버스 불가: 총매출 = 매장 매출(ADS 기준).":cdd>0?`딜리버스 일매출 ${wn(cdd)} 입력값 더함 (월 ${wn(cdd*A.days)}). 예측·카니발은 딜리버스 제외 ADS 기준.`:"딜리버스 일매출 비움: 0으로 계산. 딜리버스는 따로 판단.";
  if(net==null){$("bigTot").textContent="—";$("bigNet").textContent="—";$("bigRange").textContent="—";$("kAds").textContent="—";$("kGain").textContent="—";
@@ -476,8 +494,8 @@ function calc(){
   else{$("scSb").textContent=wn(sp.sb);$("scAds").textContent=wn(sp.sb/A.days);
    $("scSub").textContent=`${sp.si} 카페 사업체당 월매출 ${wn(sp.base)} × 커피 물가 ${sp.cpi.toFixed(3)} × 입지 지수 ${sp.iv.toFixed(2)} × 면적 ${sp.py}평${cpy>0?"":"(기본값)"} ${pyMul(sp.py).toFixed(2)}${sp.sm!==1?` × 좌석 ${sp.sm}`:""}. 대형 브랜드 배수 없음. 상권유형·경쟁·아파트·층 미반영(×1). 총매출 기준, 가정값.`+(tot!=null?` 위 스타벅스 ADS 방식 총매출의 ${Math.round(sp.sb/tot*100)}%.`:"");}}
  // 4단계 표
- const rows=out.filter(o=>o.s.d!=null).sort((a,b)=>a.s.d-b.s.d),mx=Math.max(1,...rows.map(o=>o.cann||0));
- $("canT").querySelector("tbody").innerHTML=rows.length?rows.map(o=>`<tr><td>${esc(o.s.name.replace(/^스타벅스\s*/,""))}<small>${tyName(o.v.ty)}${o.v.off?" · 예측 제외":""}</small></td><td class="num">${fmtD(o.s.d)}</td><td class="num">${o.ok?wn(o.ads):"—"}</td><td class="num">${rt(o)}</td><td class="num">${o.ca!=null?"−"+wn(o.ca):"—"}${o.cann>0?`<div class="bar"><i style="width:${(o.cann/mx*100).toFixed(1)}%"></i></div><small>월 −${wn(o.cann)}</small>`:""}</td><td class="num">${o.ok?wn(o.ads-o.ca):"—"}</td></tr>`).join(""):`<tr><td colspan="6" class="note">매장 입력 후 표시.</td></tr>`;
+ const rows=out.filter(o=>o.cd!=null).sort((a,b)=>a.cd-b.cd),mx=Math.max(1,...rows.map(o=>o.cann||0));
+ $("canT").querySelector("tbody").innerHTML=rows.length?rows.map(o=>`<tr><td>${esc(o.s.name.replace(/^스타벅스\s*/,""))}<small>${tyName(o.v.ty)}${o.v.off?" · 예측 제외":""}</small></td><td class="num">${fmtD(o.cd)}<small>${o.ct}${o.ct==="도보"?" · 직선 "+fmtD(o.s.d):""}</small></td><td class="num">${o.ok?wn(o.ads):"—"}</td><td class="num">${rt(o)}</td><td class="num">${o.ca!=null?"−"+wn(o.ca):"—"}${o.cann>0?`<div class="bar"><i style="width:${(o.cann/mx*100).toFixed(1)}%"></i></div><small>월 −${wn(o.cann)}</small>`:""}</td><td class="num">${o.ok?wn(o.ads-o.ca):"—"}</td></tr>`).join(""):`<tr><td colspan="6" class="note">매장 입력 후 표시.</td></tr>`;
  const tf=$("canT").querySelector("tfoot");if(tf)tf.remove();
  if(canSum>0)$("canT").insertAdjacentHTML("beforeend",`<tfoot><tr><td>잠식 합계</td><td></td><td></td><td></td><td class="num">−${wn(canSum/A.days)}<small>월 −${wn(canSum)}</small></td><td></td></tr></tfoot>`);
  // 계산 과정
@@ -522,10 +540,10 @@ function mapSvg(W,o2){o2=o2||{};const H=o2.H||Math.round(Math.min(W*.9,o2.max||4
   for(const[dx,dy]of pos){const b={x:p.X+dx,y:p.Y+dy-12,w,h:h+2};if(hit(b))continue;if(boxes.slice(0,nb).some((q,i)=>(i||!p.self)&&b.x<q.x+q.w&&q.x<b.x+b.w&&b.y<q.y+q.h&&q.y<b.y+b.h))continue;
    boxes.push(b);lines.forEach((t,i)=>{L+=`<text x="${(b.x+2).toFixed(1)}" y="${(p.Y+dy+i*16).toFixed(1)}" class="lab${cls[i]?" "+cls[i]:""}">${esc(t)}</text>`;});return true;}return false;};
  const outBy=new Map(((R&&R.out)||[]).map(x=>[x.s,x])),anyOk=[...outBy.values()].some(x=>x.ok);
- for(const p of pts.filter(p=>p.k==="b"&&p.X!=null).sort((a,b)=>a.s.d-b.s.d)){const r=outBy.get(p.s),nm=p.s.name.replace(/^스타벅스\s*/,""),l1=`${nm.length>12?nm.slice(0,11)+"…":nm} ${fmtD(p.s.d)}`;
+ for(const p of pts.filter(p=>p.k==="b"&&p.X!=null).sort((a,b)=>a.s.d-b.s.d)){const r=outBy.get(p.s),nm=p.s.name.replace(/^스타벅스\s*/,""),l1=`${nm.length>12?nm.slice(0,11)+"…":nm} ${fmtD(cdOf(p.s))}${p.s.walkM==null?"*":""}`;
   const l2=r&&r.ok?(r.v.off?`ADS ${wn(r.ads)} · 제외`:`ADS ${wn(r.ads)} → ${wn(r.ads-r.ca)}`):"매출 미입력";
   if(o2.sales!==false&&anyOk&&!(r&&r.ok))continue;
-  if(place(p,o2.sales===false||!anyOk?[l1]:[l1,l2],["","sal"]))n++;else if(place(p,[`${fmtD(p.s.d)}`],["mut"]))n++;}
+  if(place(p,o2.sales===false||!anyOk?[l1]:[l1,l2],["","sal"]))n++;else if(place(p,[`${fmtD(cdOf(p.s))}`],["mut"]))n++;}
  for(const p of pts.filter(p=>p.k==="s"&&p.X!=null))place(p,[stNorm(p.s.name)+"역"],["mut"]);
  g+=`<circle cx="${cx}" cy="${cy}" r="10" fill="#e3120b" stroke="#fff" stroke-width="2.5"/>`;
  if(R&&R.net!=null&&o2.sales!==false)place({X:cx,Y:cy,self:1},["후보지",`예상 ADS ${wn(R.net/A.days)}`],["acc","acc"]);
@@ -557,7 +575,7 @@ const today=()=>{const d=new Date();return[d.getFullYear(),String(d.getMonth()+1
 const MAPCSS=".mx text{font:13px 'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;fill:#121212}.mx .mut{fill:#545b60}.mx .lab{paint-order:stroke;stroke:#f3f6f5;stroke-width:4px;stroke-linejoin:round}.mx .ring{fill:none;stroke:#545b60;stroke-dasharray:4 5;stroke-width:1.2}.mx .sal{font-weight:700}.mx .acc{fill:#e3120b;font-weight:800}.mx .ring2{fill:none;stroke:#cfd8d4;stroke-width:1}";
 function buildRep(){const[y,mo,dd]=today(),W=738,m=mapSvg(W,{H:420,bg:"#f3f6f5"});
  const cond=[["후보지 유형",tyName(R.cty)],["평수",R.cpy>0?R.cpy+"평":"입력 안 함"],["좌석",R.cseat>0?R.cseat+"석":"입력 안 함"],["딜리버스 일매출",R.cdv==="n"?"불가":R.cdd>0?wn(R.cdd):"입력 안 함 (따로 판단)"],["비교 매장",`${R.used.length}곳 (반경 ${fmtD(A.rad)})`],["월 영업일수",A.days+"일"]];
- const rows=R.out.filter(o=>o.s.d!=null).sort((a,b)=>a.s.d-b.s.d);
+ const rows=R.out.filter(o=>o.cd!=null).sort((a,b)=>a.cd-b.cd);
  $("rep").innerHTML=`<div class="rh"><div><h1>스타벅스 후보지 매출예측</h1><p>${esc(D.addr)}</p></div><span>${y}.${mo}.${dd} 작성<br>상권조사 앱 스타벅스</span></div>
  <div class="tp"><div class="ans"><div class="l">후보지 예상 월 총매출 · 딜리버스 포함</div><div class="m">${R.tot!=null?wn(R.tot):"—"}</div>
  <div class="g"><span>순매출 (딜리버스 제외)</span>${R.net!=null?wn(R.net):"—"}</div><div class="g"><span>순매출 범위</span>${R.net!=null?`${wn(R.net*A.lo)}~${wn(R.net*A.hi)}`:"—"}</div>
@@ -565,11 +583,11 @@ function buildRep(){const[y,mo,dd]=today(),W=738,m=mapSvg(W,{H:420,bg:"#f3f6f5"}
  <div class="g"><span>나란히: 상권조사 앱 방식 카페 평균 월 총매출 (참고)</span>${R.sc&&R.sc.sb!=null?`${wn(R.sc.sb)} · ADS ${wn(R.sc.sb/A.days)}`:"—"}</div></div>
  <div><ul class="cond" style="margin:0">${cond.map(c=>`<li><span>${esc(c[0])}</span><b>${esc(c[1])}</b></li>`).join("")}</ul></div>
  </div>
- <h2>후보지와 반경 ${fmtD(A.rad)} 매장 · 현재 ADS → 후보지 오픈 후 예상 ADS</h2><div class="mp"><div class="mpw"><svg class="mx" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${m.H}" width="${W}" height="${m.H}" style="color:#121212"><style>${MAPCSS}</style>${m.g}</svg></div><p>빨간 점: 후보지 · 초록 점: 스타벅스 · 네모: 지하철역 · 직선 거리 · 금액은 딜리버스 제외 ADS(하루 매출), 오픈 후 = 현재 ADS × (1 − 가정 잠식률) · 위치 카카오 지도, 바탕 지도 © OpenStreetMap contributors</p></div>
+ <h2>후보지와 반경 ${fmtD(A.rad)} 매장 · 현재 ADS → 후보지 오픈 후 예상 ADS</h2><div class="mp"><div class="mpw"><svg class="mx" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${m.H}" width="${W}" height="${m.H}" style="color:#121212"><style>${MAPCSS}</style>${m.g}</svg></div><p>빨간 점: 후보지 · 초록 점: 스타벅스 · 네모: 지하철역 · 이름 옆 거리는 카니발 거리(도보, 못 받으면 직선) · 금액은 딜리버스 제외 ADS(하루 매출), 오픈 후 = 현재 ADS × (1 − 가정 잠식률) · 위치 카카오 지도, 바탕 지도 © OpenStreetMap contributors</p></div>
  <h2>인근 매장과 카니발 예측</h2>
- <table><thead><tr><th>매장</th><th>거리</th><th>ADS</th><th>월 순매출</th><th>딜리버스</th><th>입지 지수</th><th>후보지 환산</th><th>잠식률</th><th>일 잠식</th></tr></thead><tbody>${rows.map(o=>`<tr><td>${esc(o.s.name.replace(/^스타벅스\s*/,""))}<small>${tyName(o.v.ty)}${num(o.v.py)>0?" · "+o.v.py+"평":""}${num(o.v.seat)>0?" · "+o.v.seat+"석":""}${o.v.off?" · 예측 제외":""}</small></td><td>${fmtD(o.s.d)}</td><td>${o.ok?wn(o.ads):"—"}</td><td>${o.ok?wn(o.net):"—"}</td><td>${o.ok?(o.v.dv==="n"?"불가":o.dd>0?"일 "+wn(o.dd):"—"):"—"}</td><td>${o.ix?o.ix.v.toFixed(3):"—"}</td><td>${o.use?wn(o.conv):"—"}</td><td>${rt(o)}</td><td>${o.ca!=null?"−"+wn(o.ca):"—"}</td></tr>`).join("")}</tbody>
+ <table><thead><tr><th>매장</th><th>카니발 거리</th><th>ADS</th><th>월 순매출</th><th>딜리버스</th><th>입지 지수</th><th>후보지 환산</th><th>잠식률</th><th>일 잠식</th></tr></thead><tbody>${rows.map(o=>`<tr><td>${esc(o.s.name.replace(/^스타벅스\s*/,""))}<small>${tyName(o.v.ty)}${num(o.v.py)>0?" · "+o.v.py+"평":""}${num(o.v.seat)>0?" · "+o.v.seat+"석":""}${o.v.off?" · 예측 제외":""}</small></td><td>${fmtD(o.cd)}<small>${o.ct}</small></td><td>${o.ok?wn(o.ads):"—"}</td><td>${o.ok?wn(o.net):"—"}</td><td>${o.ok?(o.v.dv==="n"?"불가":o.dd>0?"일 "+wn(o.dd):"—"):"—"}</td><td>${o.ix?o.ix.v.toFixed(3):"—"}</td><td>${o.use?wn(o.conv):"—"}</td><td>${rt(o)}</td><td>${o.ca!=null?"−"+wn(o.ca):"—"}</td></tr>`).join("")}</tbody>
  <tfoot><tr><td>후보지</td><td></td><td>${R.net!=null?wn(R.net/A.days):"—"}</td><td>${R.net!=null?wn(R.net):"—"}</td><td>${R.cdv==="n"?"불가":R.cdd>0?"일 "+wn(R.cdd):"—"}</td><td>${R.ci.v.toFixed(3)}</td><td></td><td></td><td>${R.canSum>0?"−"+wn(R.canSum/A.days):"—"}</td></tr></tfoot></table>
- <div class="ft">계산: 매장 순매출 = ADT × AT × ${A.days}일. 후보지 순매출 = 매장별 (순매출 ÷ 유형 계수 × 입지 지수 비 × 면적·좌석 배수 비 × 후보지 유형 계수)의 거리 가중 평균(1 ÷ 거리). 총매출 = 순매출 + 딜리버스 일매출 × 영업일수 (딜리버스는 예측·카니발 미반영). 카니발(일) = 매장 ADS × 거리 구간 잠식률 (카니발 예측을 직접 넣은 매장은 입력값 사용), 월 잠식 = 일 잠식 × ${A.days}일 (${A.can.filter(c=>c[0]<=A.rad).map(c=>fmtD(c[0])+" 이하 "+c[1]+"%").join(", ")}, 그 밖 0%). 유형 계수 ${TYPES.map(t=>t[1]+" "+A.ty[t[0]]).join(", ")}. 입지 지수 = 역 거리·역 승하차(500m)·서울 행정동 낮 생활인구·반경 500m 직장인구 배수의 곱. 모든 배수·잠식률·계수는 가정값, 실제 출점 결과로 검증 안 됨. 매출 입력값은 작성자 입력. 나란히 보기 = 시도 비알코올 음료점 사업체당 월매출 × 커피 물가 보정 × 입지 지수 × 면적·좌석 배수 (상권조사 앱 방식, 대형 브랜드 배수 없음, 상권유형·경쟁·아파트·층 미반영), 참고값. 출처: KOSIS 서비스업조사 2024 비알코올 음료점업·소비자물가조사 커피(외식), 서울 열린데이터광장 지하철 승하차(2026년 11월)·생활인구(서울특별시·KT, 2026년 11월)·상권분석서비스 직장인구(2026년 2분기), 인천교통공사 승하차(2026년 6월), 카카오 지도 장소 검색(직선 거리), 바탕 지도 © OpenStreetMap contributors.</div>`;
+ <div class="ft">계산: 매장 순매출 = ADT × AT × ${A.days}일. 후보지 순매출 = 매장별 (순매출 ÷ 유형 계수 × 입지 지수 비 × 면적·좌석 배수 비 × 후보지 유형 계수)의 거리 가중 평균(1 ÷ 거리). 총매출 = 순매출 + 딜리버스 일매출 × 영업일수 (딜리버스는 예측·카니발 미반영). 카니발(일) = 매장 ADS × 도보 거리 구간 잠식률 (도보 거리를 못 받은 매장은 직선 거리, 카니발 예측을 직접 넣은 매장은 입력값 사용, 매장 찾기 반경과 예측 거리 가중은 직선 거리), 월 잠식 = 일 잠식 × ${A.days}일 (${canBands().map(c=>fmtD(c[0])+" 이하 "+c[1]+"%").join(", ")}, 그 밖 0%). 유형 계수 ${TYPES.map(t=>t[1]+" "+A.ty[t[0]]).join(", ")}. 입지 지수 = 역 거리·역 승하차(500m)·서울 행정동 낮 생활인구·반경 500m 직장인구 배수의 곱. 모든 배수·잠식률·계수는 가정값, 실제 출점 결과로 검증 안 됨. 매출 입력값은 작성자 입력. 나란히 보기 = 시도 비알코올 음료점 사업체당 월매출 × 커피 물가 보정 × 입지 지수 × 면적·좌석 배수 (상권조사 앱 방식, 대형 브랜드 배수 없음, 상권유형·경쟁·아파트·층 미반영), 참고값. 출처: KOSIS 서비스업조사 2024 비알코올 음료점업·소비자물가조사 커피(외식), 서울 열린데이터광장 지하철 승하차(2026년 11월)·생활인구(서울특별시·KT, 2026년 11월)·상권분석서비스 직장인구(2026년 2분기), 인천교통공사 승하차(2026년 6월), 카카오 지도 장소 검색(직선 거리), 도보 거리 OSM·FOSSGIS routing.openstreetmap.de, 바탕 지도 © OpenStreetMap contributors.</div>`;
  loadRepMap(W,m.H);return $("rep").scrollHeight;}
 let repMapP=Promise.resolve(),repTok=0;
 function loadRepMap(W,H){const t=++repTok;repMapP=osmCanvas(W,H).then(cv=>{if(!cv||t!==repTok)return;const w=$("rep").querySelector(".mpw");if(!w)return;const im=new Image();im.className="osm";im.alt="";im.src=cv.toDataURL("image/jpeg",.9);w.prepend(im);const b=w.querySelector("svg .bgr");if(b)b.setAttribute("fill","none");return new Promise(r=>{if(im.complete)r();else{im.onload=r;im.onerror=r;}});});}
@@ -624,8 +642,8 @@ async function saveMap(){const msg=$("mapMsg"),btn=$("mapBtn");if(!D||!D.org){ms
   if(bgc)x.drawImage(bgc,0,HH,W,m.H);x.drawImage(mc,0,HH,W,m.H);
   x.fillStyle="#545b60";x.font=`500 13px ${ff}`;
   ["빨간 점 후보지 · 초록 점 스타벅스 · 파란 네모 지하철역 · 원 직선 "+RINGS().map(fmtD).join("·"),
-   "금액: 딜리버스 제외 ADS(하루 매출). 현재(입력한 ADT × AT) → 후보지 오픈 후 예상 ADS(현재 × (1 − 잠식률)). 잠식률은 가정값: "+A.can.filter(c=>c[0]<=A.rad).map(c=>fmtD(c[0])+" 이하 "+c[1]+"%").join(", "),
-   "바탕 지도 © OpenStreetMap contributors. 위치: 카카오 지도 장소 검색, 거리는 직선. 매출은 작성자 입력값, 대외 공유 금지."].forEach((t,i)=>x.fillText(t,24,HH+m.H+28+i*22));
+   "금액: 딜리버스 제외 ADS(하루 매출). 현재(입력한 ADT × AT) → 후보지 오픈 후 예상 ADS(현재 × (1 − 잠식률)). 잠식률은 도보 거리 기준 가정값: "+canBands().map(c=>fmtD(c[0])+" 이하 "+c[1]+"%").join(", "),
+   "바탕 지도·도보 경로 © OpenStreetMap contributors (FOSSGIS). 위치: 카카오 지도 장소 검색, 이름 옆 거리는 도보(* 직선 대체). 매출은 작성자 입력값, 대외 공유 금지."].forEach((t,i)=>x.fillText(t,24,HH+m.H+28+i*22));
   const data=await new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error("blob")),"image/jpeg",.92));
   const nm=String(D.addr).replace(/[\\/:*?"<>|]/g,"").replace(/\s+/g,"_").slice(0,40)
   saveBlob(`스타벅스지도_${nm}_${y}${mo}${dd}.jpg`,data);msg.textContent="지도 다운로드 완료.";
