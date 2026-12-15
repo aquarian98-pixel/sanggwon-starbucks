@@ -147,7 +147,7 @@ h3.sm{font-size:15px;margin:16px 0 8px}
 <main class="wrap">
  <div class="hero">
   <h1>스타벅스 후보지 매출예측</h1>
-  <ol><li>후보지 주소와 조건 입력</li><li>인근 스타벅스 매장별 ADT·AT·딜리버스·평수·좌석 입력 (가장 최근 달)</li><li>후보지 예상 순매출·총매출</li><li>매장별 카니발(잠식) 예측과 1km 지도 그림</li></ol>
+  <ol><li>후보지 주소와 조건 입력</li><li>인근 스타벅스 매장별 ADT·AT·딜리버스·평수·좌석 입력 (가장 최근 달)</li><li>후보지 예상 순매출·총매출</li><li>매장별 카니발(잠식) 예측과 반경 지도 그림 (500m·1km·2km 선택)</li></ol>
  </div>
  <div class="chips" id="recent"></div>
  <div id="status" role="status" aria-live="polite"></div>
@@ -156,6 +156,7 @@ h3.sm{font-size:15px;margin:16px 0 8px}
   <h2 id="s1"><i>1</i>후보지 주소와 조건</h2>
   <p class="note">주소는 맨 위 입력창에서 검색. 조건은 바로 재계산.</p>
   <div class="box"><div class="ctrls">
+   <label><b>스타벅스 찾는 반경</b><select id="c_rad"><option value="500">500m</option><option value="1000">1km</option><option value="2000">2km</option></select></label>
    <label><b>매장 유형</b><select id="c_ty"></select></label>
    <label><b>평수 (평)</b><input id="c_py" type="number" inputmode="decimal" min="1" placeholder="예: 60"></label>
    <label><b>좌석 수</b><input id="c_seat" type="number" inputmode="numeric" min="0" placeholder="예: 90"></label>
@@ -199,7 +200,7 @@ h3.sm{font-size:15px;margin:16px 0 8px}
   <div style="overflow-x:auto"><table id="canT"><thead><tr><th>매장</th><th>거리</th><th>현 ADS</th><th>잠식률</th><th>일 잠식</th><th>오픈 후 ADS</th></tr></thead><tbody><tr><td colspan="6" class="note">매장 입력 후 표시.</td></tr></tbody></table></div>
   <h3 class="sm">지도 <small class="note" id="mapCap"></small></h3>
   <div class="map" style="position:relative"><img id="mapBg" alt="" hidden style="position:absolute;inset:0;width:100%;height:100%;display:block"><svg id="map" style="position:relative" role="img" aria-label="후보지와 인근 스타벅스 위치 지도"></svg></div>
-  <div class="legend"><span><i class="lg" style="background:#e3120b"></i>후보지</span><span><i class="lg" style="background:#00704a"></i>스타벅스</span><span><i class="lg" style="background:var(--slate);border-radius:2px"></i>지하철역</span><span>원: 직선 300m·500m·1km</span></div>
+  <div class="legend"><span><i class="lg" style="background:#e3120b"></i>후보지</span><span><i class="lg" style="background:#00704a"></i>스타벅스</span><span><i class="lg" style="background:var(--slate);border-radius:2px"></i>지하철역</span><span>원: 직선 <span class="ringsTxt">300m·500m·1km</span></span></div>
   <p class="note">매출 입력한 매장만 이름표 표시. 금액: 딜리버스 제외 ADS(하루 매출), 현재 → 후보지 오픈 후(잠식 반영). 입력 전에는 매장 이름·거리만 표시. 위치는 카카오 지도 장소 검색, 거리는 직선. 바탕 지도 © OpenStreetMap contributors.</p>
   <button type="button" class="repBtn" id="mapBtn">지도 다운로드 (JPG)</button><p class="note" id="mapMsg" role="status" aria-live="polite"></p>
  </section>
@@ -277,7 +278,7 @@ const F={
 const pyMul=py=>{const p=Math.min(200,Math.max(5,py));return 1.1*Math.pow(p/25,.232);};
 const seatMul=(seat,py)=>{const r=seat/py;return r<1.5?.95:r>2.5?1.05:1;};
 const TYPES=[["core","일반(코어)"],["dt","DT"],["rsv","리저브"],["sp","스페셜"]];
-const A0={days:30.4,rad:1000,lo:.8,hi:1.2,can:[[300,20],[500,12],[1000,6]],ty:{core:1,dt:1.3,rsv:1.4,sp:1.15}};
+const A0={days:30.4,rad:1000,lo:.8,hi:1.2,can:[[300,20],[500,12],[1000,6],[1500,3],[2000,1]],ty:{core:1,dt:1.3,rsv:1.4,sp:1.15}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const man=m=>{if(m>=10000){const e=m/10000;return (e>=10?e.toFixed(1):e.toFixed(2)).replace(/\.?0+$/,"")+"억";}return Math.round(m).toLocaleString("ko-KR")+"만";};
@@ -290,16 +291,21 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){retu
 const tyName=k=>(TYPES.find(t=>t[0]===k)||TYPES[0])[1];
 
 // ---- 가정값 ----
-let A=Object.assign(JSON.parse(JSON.stringify(A0)),store.get("sbx_asm2")||{});
+let A=Object.assign(JSON.parse(JSON.stringify(A0)),store.get("sbx_asm3")||{});
 function asmUI(){
  $("canIn").innerHTML=A.can.map((c,i)=>`<label><b>${i?fmtD(A.can[i-1][0])+" 초과 ":""}${fmtD(c[0])} 이하</b><input data-c="${i}" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="${c[1]}"></label>`).join("")+`<label><b>${fmtD(A.can[A.can.length-1][0])} 초과</b><input value="0" disabled></label>`;
  $("tyIn").innerHTML=TYPES.map(t=>`<label><b>${t[1]}</b><input data-t="${t[0]}" type="number" inputmode="decimal" min="0.1" step="0.05" value="${A.ty[t[0]]}"${t[0]==="core"?" disabled":""}></label>`).join("");
  $("a_rad").value=A.rad;$("a_days").value=A.days;$("a_lo").value=A.lo;$("a_hi").value=A.hi;
- document.querySelectorAll(".rad").forEach(e=>e.textContent=fmtD(A.rad));}
-$("canIn").addEventListener("input",e=>{const i=e.target.dataset.c;if(i==null)return;const v=num(e.target.value);if(v!=null&&v>=0){A.can[+i][1]=v;store.set("sbx_asm2",A);calc();}});
-$("tyIn").addEventListener("input",e=>{const k=e.target.dataset.t;if(!k)return;const v=num(e.target.value);if(v>0){A.ty[k]=v;store.set("sbx_asm2",A);calc();}});
-[["a_rad","rad"],["a_days","days"],["a_lo","lo"],["a_hi","hi"]].forEach(([id,k])=>$(id).addEventListener("input",()=>{const v=num($(id).value);if(v>0){A[k]=v;store.set("sbx_asm2",A);if(k==="rad")document.querySelectorAll(".rad").forEach(e=>e.textContent=fmtD(A.rad));calc();}}));
-$("asmReset").addEventListener("click",()=>{A=JSON.parse(JSON.stringify(A0));store.set("sbx_asm2",A);asmUI();calc();});
+ radUI();}
+function radUI(){document.querySelectorAll(".rad").forEach(e=>e.textContent=fmtD(A.rad));const v=String(A.rad),sel=$("c_rad");if(sel){if(![...sel.options].some(o=>o.value===v))sel.insertAdjacentHTML("beforeend",`<option value="${v}">${fmtD(A.rad)}</option>`);sel.value=v;}
+ document.querySelectorAll(".ringsTxt").forEach(e=>e.textContent=RINGS().map(fmtD).join("·"));}
+const RINGS=()=>[300,500,1000,2000].filter(r=>r<=A.rad).concat([300,500,1000,2000].includes(A.rad)?[]:[A.rad]).sort((a,b)=>a-b);
+$("canIn").addEventListener("input",e=>{const i=e.target.dataset.c;if(i==null)return;const v=num(e.target.value);if(v!=null&&v>=0){A.can[+i][1]=v;store.set("sbx_asm3",A);calc();}});
+$("tyIn").addEventListener("input",e=>{const k=e.target.dataset.t;if(!k)return;const v=num(e.target.value);if(v>0){A.ty[k]=v;store.set("sbx_asm3",A);calc();}});
+[["a_rad","rad"],["a_days","days"],["a_lo","lo"],["a_hi","hi"]].forEach(([id,k])=>$(id).addEventListener("input",()=>{const v=num($(id).value);if(v>0){A[k]=v;store.set("sbx_asm3",A);if(k==="rad")radUI();calc();}}));
+$("c_rad").addEventListener("change",()=>{const v=num($("c_rad").value);if(!(v>0))return;A.rad=v;store.set("sbx_asm3",A);$("a_rad").value=A.rad;radUI();
+ if(D&&D.cand&&D.addr&&!busy){run(D.addr);}else calc();});
+$("asmReset").addEventListener("click",()=>{A=JSON.parse(JSON.stringify(A0));store.set("sbx_asm3",A);asmUI();calc();});
 asmUI();
 
 // ---- 후보지 조건 ----
@@ -428,7 +434,7 @@ $("addSt").addEventListener("click",()=>{if(!D)D={addr:$("addr").value.trim()||"
 
 // ---- 계산 ----
 let R=null;
-function canRate(d){if(d==null)return 0;const b=A.can.find(c=>d<=c[0]);return b?b[1]/100:0;}
+function canRate(d){if(d==null||d>A.rad)return 0;const b=A.can.find(c=>d<=c[0]);return b?b[1]/100:0;}
 function calc(){
  const cty=$("c_ty").value,cpy=num($("c_py").value),cseat=num($("c_seat").value),cdv=$("c_dv").value,cdrIn=num($("c_dr").value);
  const ci=idxOf(D&&D.cand),out=[];
@@ -494,8 +500,8 @@ function mapSvg(W,o2){o2=o2||{};const H=o2.H||Math.round(Math.min(W*.9,o2.max||4
  const G=mapGeo(W,H);if(!G){return{H,g:`<text x="${W/2}" y="${H/2}" text-anchor="middle" class="mut">${D?"좌표 없음. 분석하기를 다시 누르면 표시.":"후보지 분석 후 지도 표시."}</text>`,n:0};}
  const pts=[...D.stores.filter(s=>s.ep).map(s=>({s,k:"b",c:s.ep})),...((D.cand&&D.cand.sts)||[]).filter(x=>x.ep).map(x=>({s:x,k:"s",c:x.ep}))];
  pts.forEach(p=>{[p.X,p.Y]=G.xy(p.c);});
- const {cx,cy,sc,Rr}=G,rings=[300,500,1000].filter(r=>r<=Rr+1);
- let g=`<rect class="bgr" width="100%" height="100%" fill="${o2.bg||"none"}"/>`+rings.map(r=>`<circle cx="${cx}" cy="${cy}" r="${(r*sc).toFixed(1)}" class="${r===300||r===1000?"ring":"ring2"}"/><text x="${cx+4}" y="${(cy-r*sc+14).toFixed(1)}" class="mut lab">${fmtD(r)}</text>`).join("");
+ const {cx,cy,sc,Rr}=G,rings=RINGS().filter(r=>r<=Rr+1);
+ let g=`<rect class="bgr" width="100%" height="100%" fill="${o2.bg||"none"}"/>`+rings.map(r=>`<circle cx="${cx}" cy="${cy}" r="${(r*sc).toFixed(1)}" class="${r===300||r===A.rad?"ring":"ring2"}"/><text x="${cx+4}" y="${(cy-r*sc+14).toFixed(1)}" class="mut lab">${fmtD(r)}</text>`).join("");
  g+=`<text x="${W-10}" y="18" text-anchor="end" class="mut lab">북 ↑</text>`;
  pts.forEach(p=>{if(p.X<-20||p.X>W+20||p.Y<-20||p.Y>H+20){p.X=null;return;}
   g+=p.k==="s"?`<rect x="${(p.X-5).toFixed(1)}" y="${(p.Y-5).toFixed(1)}" width="10" height="10" rx="2" fill="#2e6f8e" stroke="#fff" stroke-width="1.5"/>`:`<circle cx="${p.X.toFixed(1)}" cy="${p.Y.toFixed(1)}" r="7.5" fill="#00704a" stroke="#fff" stroke-width="2"/>`;});
@@ -547,7 +553,7 @@ function buildRep(){const[y,mo,dd]=today(),W=738,m=mapSvg(W,{H:420,bg:"#f3f6f5"}
  <h2>인근 매장과 카니발 예측</h2>
  <table><thead><tr><th>매장</th><th>거리</th><th>ADS</th><th>월 순매출</th><th>딜리버스</th><th>입지 지수</th><th>후보지 환산</th><th>잠식률</th><th>일 잠식</th></tr></thead><tbody>${rows.map(o=>`<tr><td>${esc(o.s.name.replace(/^스타벅스\s*/,""))}<small>${tyName(o.v.ty)}${num(o.v.py)>0?" · "+o.v.py+"평":""}${num(o.v.seat)>0?" · "+o.v.seat+"석":""}${o.v.off?" · 예측 제외":""}</small></td><td>${fmtD(o.s.d)}</td><td>${o.ok?wn(o.ads):"—"}</td><td>${o.ok?wn(o.net):"—"}</td><td>${o.ok?(o.v.dv==="n"?"불가":Math.round(o.dr*1000)/10+"%"):"—"}</td><td>${o.ix?o.ix.v.toFixed(3):"—"}</td><td>${o.use?wn(o.conv):"—"}</td><td>${(o.r*100).toFixed(o.r*100%1?1:0)}%</td><td>${o.ok?"−"+wn(o.ca):"—"}</td></tr>`).join("")}</tbody>
  <tfoot><tr><td>후보지</td><td></td><td>${R.net!=null?wn(R.net/A.days):"—"}</td><td>${R.net!=null?wn(R.net):"—"}</td><td>${R.cdv==="n"?"불가":Math.round(R.cdr*1000)/10+"%"}</td><td>${R.ci.v.toFixed(3)}</td><td></td><td></td><td>${R.canSum>0?"−"+wn(R.canSum/A.days):"—"}</td></tr></tfoot></table>
- <div class="ft">계산: 매장 순매출 = ADT × AT × ${A.days}일. 후보지 순매출 = 매장별 (순매출 ÷ 유형 계수 × 입지 지수 비 × 면적·좌석 배수 비 × 후보지 유형 계수)의 거리 가중 평균(1 ÷ 거리). 총매출 = 순매출 ÷ (1 − 딜리버스 비율). 카니발(일) = 매장 ADS × 거리 구간 잠식률, 월 잠식 = 일 잠식 × ${A.days}일 (${A.can.map(c=>fmtD(c[0])+" 이하 "+c[1]+"%").join(", ")}, 그 밖 0%). 유형 계수 ${TYPES.map(t=>t[1]+" "+A.ty[t[0]]).join(", ")}. 입지 지수 = 역 거리·역 승하차(500m)·서울 행정동 낮 생활인구·반경 500m 직장인구 배수의 곱. 모든 배수·잠식률·계수는 가정값, 실제 출점 결과로 검증 안 됨. 매출 입력값은 작성자 입력. 나란히 보기 = 시도 비알코올 음료점 사업체당 월매출 × 커피 물가 보정 × 입지 지수 × 면적·좌석 배수 (상권조사 앱 방식, 대형 브랜드 배수 없음, 상권유형·경쟁·아파트·층 미반영), 참고값. 출처: KOSIS 서비스업조사 2024 비알코올 음료점업·소비자물가조사 커피(외식), 서울 열린데이터광장 지하철 승하차(2026년 11월)·생활인구(서울특별시·KT, 2026년 11월)·상권분석서비스 직장인구(2026년 2분기), 인천교통공사 승하차(2026년 6월), 카카오 지도 장소 검색(직선 거리), 바탕 지도 © OpenStreetMap contributors.</div>`;
+ <div class="ft">계산: 매장 순매출 = ADT × AT × ${A.days}일. 후보지 순매출 = 매장별 (순매출 ÷ 유형 계수 × 입지 지수 비 × 면적·좌석 배수 비 × 후보지 유형 계수)의 거리 가중 평균(1 ÷ 거리). 총매출 = 순매출 ÷ (1 − 딜리버스 비율). 카니발(일) = 매장 ADS × 거리 구간 잠식률, 월 잠식 = 일 잠식 × ${A.days}일 (${A.can.filter(c=>c[0]<=A.rad).map(c=>fmtD(c[0])+" 이하 "+c[1]+"%").join(", ")}, 그 밖 0%). 유형 계수 ${TYPES.map(t=>t[1]+" "+A.ty[t[0]]).join(", ")}. 입지 지수 = 역 거리·역 승하차(500m)·서울 행정동 낮 생활인구·반경 500m 직장인구 배수의 곱. 모든 배수·잠식률·계수는 가정값, 실제 출점 결과로 검증 안 됨. 매출 입력값은 작성자 입력. 나란히 보기 = 시도 비알코올 음료점 사업체당 월매출 × 커피 물가 보정 × 입지 지수 × 면적·좌석 배수 (상권조사 앱 방식, 대형 브랜드 배수 없음, 상권유형·경쟁·아파트·층 미반영), 참고값. 출처: KOSIS 서비스업조사 2024 비알코올 음료점업·소비자물가조사 커피(외식), 서울 열린데이터광장 지하철 승하차(2026년 11월)·생활인구(서울특별시·KT, 2026년 11월)·상권분석서비스 직장인구(2026년 2분기), 인천교통공사 승하차(2026년 6월), 카카오 지도 장소 검색(직선 거리), 바탕 지도 © OpenStreetMap contributors.</div>`;
  loadRepMap(W,m.H);return $("rep").scrollHeight;}
 let repMapP=Promise.resolve(),repTok=0;
 function loadRepMap(W,H){const t=++repTok;repMapP=osmCanvas(W,H).then(cv=>{if(!cv||t!==repTok)return;const w=$("rep").querySelector(".mpw");if(!w)return;const im=new Image();im.className="osm";im.alt="";im.src=cv.toDataURL("image/jpeg",.9);w.prepend(im);const b=w.querySelector("svg .bgr");if(b)b.setAttribute("fill","none");return new Promise(r=>{if(im.complete)r();else{im.onload=r;im.onerror=r;}});});}
@@ -601,8 +607,8 @@ async function saveMap(){const msg=$("mapMsg"),btn=$("mapBtn");if(!D||!D.org){ms
   x.textAlign="end";x.font=`500 13px ${ff}`;x.fillText(`${y}.${mo}.${dd}`,W-20,24);x.textAlign="start";
   if(bgc)x.drawImage(bgc,0,HH,W,m.H);x.drawImage(mc,0,HH,W,m.H);
   x.fillStyle="#545b60";x.font=`500 13px ${ff}`;
-  ["빨간 점 후보지 · 초록 점 스타벅스 · 파란 네모 지하철역 · 원 직선 300m·500m·1km",
-   "금액: 딜리버스 제외 ADS(하루 매출). 현재(입력한 ADT × AT) → 후보지 오픈 후 예상 ADS(현재 × (1 − 잠식률)). 잠식률은 가정값: "+A.can.map(c=>fmtD(c[0])+" 이하 "+c[1]+"%").join(", "),
+  ["빨간 점 후보지 · 초록 점 스타벅스 · 파란 네모 지하철역 · 원 직선 "+RINGS().map(fmtD).join("·"),
+   "금액: 딜리버스 제외 ADS(하루 매출). 현재(입력한 ADT × AT) → 후보지 오픈 후 예상 ADS(현재 × (1 − 잠식률)). 잠식률은 가정값: "+A.can.filter(c=>c[0]<=A.rad).map(c=>fmtD(c[0])+" 이하 "+c[1]+"%").join(", "),
    "바탕 지도 © OpenStreetMap contributors. 위치: 카카오 지도 장소 검색, 거리는 직선. 매출은 작성자 입력값, 대외 공유 금지."].forEach((t,i)=>x.fillText(t,24,HH+m.H+28+i*22));
   const data=await new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error("blob")),"image/jpeg",.92));
   const nm=String(D.addr).replace(/[\\/:*?"<>|]/g,"").replace(/\s+/g,"_").slice(0,40)
