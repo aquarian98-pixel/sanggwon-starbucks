@@ -171,8 +171,8 @@ h3.sm{font-size:15px;margin:16px 0 8px}
 
  <section class="step" aria-labelledby="s2">
   <h2 id="s2"><i>2</i>인근 스타벅스 입력</h2>
-  <p class="note">가장 최근 달 기준. ADT·AT는 딜리버스 제외 매장 판매 기준. 딜리버스 일매출은 하루 딜리버스 매출(원), 총매출 표시에만 쓰고 예측·카니발에는 안 씀. 카니발 예측(일, 천원)은 직접 넣으면 자동 잠식률 대신 그 값 사용, 비우면 자동 계산. 입력값은 이 기기 브라우저에만 저장, 같은 매장은 다음 분석 때 자동 입력.</p>
-  <div class="stores" id="stores"><p class="note">후보지 주소 분석 후 반경 <span class="rad">1km</span> 안 매장 표시.</p></div>
+  <p class="note">가장 최근 달 기준. ADT·AT는 딜리버스 제외 매장 판매 기준. 딜리버스 일매출은 하루 딜리버스 매출(원), 총매출 표시에만 쓰고 예측·카니발에는 안 씀. 카니발 예측(일, 천원)은 직접 넣으면 자동 잠식률 대신 그 값 사용, 비우면 자동 계산. 입력값은 어디에도 저장 안 함. 페이지를 떠나거나 새로고침하면 지워짐.</p>
+  <div class="stores" id="stores"><p class="note">후보지 주소 분석 후 반경 <span class="rad">500m</span> 안 매장 표시.</p></div>
   <button type="button" class="add" id="addSt" style="margin-top:12px">못 찾은 매장 직접 추가</button>
   <button type="button" class="anl" id="anlBtn">인근 매장 매출 입력 후 분석하기</button>
   <p id="anlMsg" role="status" aria-live="polite"></p>
@@ -205,7 +205,7 @@ h3.sm{font-size:15px;margin:16px 0 8px}
   <div style="overflow-x:auto"><table id="canT"><thead><tr><th>매장</th><th>거리</th><th>현 ADS</th><th>잠식률</th><th>일 잠식</th><th>오픈 후 ADS</th></tr></thead><tbody><tr><td colspan="6" class="note">매장 입력 후 표시.</td></tr></tbody></table></div>
   <h3 class="sm">지도 <small class="note" id="mapCap"></small></h3>
   <div class="map" style="position:relative"><img id="mapBg" alt="" hidden style="position:absolute;inset:0;width:100%;height:100%;display:block"><svg id="map" style="position:relative" role="img" aria-label="후보지와 인근 스타벅스 위치 지도"></svg></div>
-  <div class="legend"><span><i class="lg" style="background:#e3120b"></i>후보지</span><span><i class="lg" style="background:#00704a"></i>스타벅스</span><span><i class="lg" style="background:var(--slate);border-radius:2px"></i>지하철역</span><span>원: 직선 <span class="ringsTxt">300m·500m·1km</span></span></div>
+  <div class="legend"><span><i class="lg" style="background:#e3120b"></i>후보지</span><span><i class="lg" style="background:#00704a"></i>스타벅스</span><span><i class="lg" style="background:var(--slate);border-radius:2px"></i>지하철역</span><span>원: 직선 <span class="ringsTxt">300m·500m</span></span></div>
   <p class="note">매출 입력한 매장만 이름표 표시. 금액: 딜리버스 제외 ADS(하루 매출), 현재 → 후보지 오픈 후(잠식 반영). 입력 전에는 매장 이름·거리만 표시. 위치는 카카오 지도 장소 검색, 거리는 직선. 바탕 지도 © OpenStreetMap contributors.</p>
   <button type="button" class="repBtn" id="mapBtn">지도 다운로드 (JPG)</button><p class="note" id="mapMsg" role="status" aria-live="polite"></p>
  </section>
@@ -254,7 +254,7 @@ h3.sm{font-size:15px;margin:16px 0 8px}
      <li>생활인구·직장인구는 서울만, 역 승하차는 수도권만. 그 밖은 ×1.0</li>
      <li>매장 위치·거리: 카카오 지도 장소 검색(스타벅스, 최대 45곳) 좌표의 직선 거리. 누락 매장은 직접 추가 가능</li><li>역 거리도 직선 거리. 도보 거리를 쓰는 Claude 버전보다 역 거리 배수가 후하게 나올 수 있으나, 후보지와 매장 모두 같은 기준이라 비교 영향은 작음</li>
      <li>모든 배수·잠식률·유형 계수는 가정값, 실제 출점 결과로 검증 안 됨</li>
-     <li>회사 매출 자료는 페이지에 없음. 입력한 매출·평수는 이 기기 브라우저에만 저장</li>
+     <li>회사 매출 자료는 페이지에 없음. 입력한 매출·평수·카니발 값은 저장하지 않고 화면 계산에만 씀. 페이지를 떠나면 지워짐. 카카오·지도 쪽으로 보내지 않음</li>
     </ul>
    </div>
   </details>
@@ -283,7 +283,7 @@ const F={
 const pyMul=py=>{const p=Math.min(200,Math.max(5,py));return 1.1*Math.pow(p/25,.232);};
 const seatMul=(seat,py)=>{const r=seat/py;return r<1.5?.95:r>2.5?1.05:1;};
 const TYPES=[["core","일반(코어)"],["dt","DT"],["rsv","리저브"],["sp","스페셜"]];
-const A0={days:30.4,rad:1000,lo:.8,hi:1.2,can:[[300,20],[500,12],[1000,6],[1500,3],[2000,1]],ty:{core:1,dt:1.3,rsv:1.4,sp:1.15}};
+const A0={days:30.4,rad:500,lo:.8,hi:1.2,can:[[300,20],[500,12],[1000,6],[1500,3],[2000,1]],ty:{core:1,dt:1.3,rsv:1.4,sp:1.15}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const man=m=>{if(m>=10000){const e=m/10000;return (e>=10?e.toFixed(1):e.toFixed(2)).replace(/\.?0+$/,"")+"억";}return Math.round(m).toLocaleString("ko-KR")+"만";};
@@ -292,7 +292,9 @@ const fmtD=x=>x==null?"—":(x>=1000?(x/1000).toFixed(2).replace(/0$/,"")+"km":M
 const fmtN=n=>n>=10000?(n/10000).toFixed(n>=100000?0:1).replace(/\.0$/,"")+"만":Math.round(n).toLocaleString("ko-KR");
 const pick=(t,v)=>t.find(r=>v<=r[0]);
 const num=v=>{const x=parseFloat(v);return isFinite(x)?x:null;};
-const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// 입력값·설정은 이 화면 메모리에만 둠. 페이지를 떠나면 지워짐. 브라우저 저장소에 쓰지 않음.
+try{Object.keys(localStorage).filter(k=>/^sbx_/.test(k)).forEach(k=>localStorage.removeItem(k));}catch(e){}
+const MEM={};const store={get(k){return k in MEM?JSON.parse(MEM[k]):null},set(k,v){MEM[k]=JSON.stringify(v)}};
 const tyName=k=>(TYPES.find(t=>t[0]===k)||TYPES[0])[1];
 
 // ---- 가정값 ----
@@ -318,7 +320,7 @@ $("c_ty").innerHTML=TYPES.map(t=>`<option value="${t[0]}">${t[1]}</option>`).joi
 const C0=store.get("sbx_cand")||{};$("c_ty").value=C0.ty||"core";$("c_py").value=C0.py||"";$("c_seat").value=C0.seat||"";$("c_dv").value=C0.dv||"y";$("c_dd").value=C0.dd||"";
 ["c_ty","c_py","c_seat","c_dv","c_dd"].forEach(id=>$(id).addEventListener("input",()=>{store.set("sbx_cand",{ty:$("c_ty").value,py:$("c_py").value,seat:$("c_seat").value,dv:$("c_dv").value,dd:$("c_dd").value});calc();}));
 
-// ---- 매장 입력 (place id별로 이 기기에 저장) ----
+// ---- 매장 입력 (place id별, 이 화면 메모리에만) ----
 const INK="sbx_inputs";
 const inAll=()=>store.get(INK)||{};
 function inGet(s){return Object.assign({ty:/리저브/.test(s.name)?"rsv":/DT/i.test(s.name)?"dt":"core",dv:"y"},inAll()[s.key]||{});}
@@ -410,7 +412,7 @@ async function run(addr){
  busy=false;$("go").disabled=false;}
 function saveRecent(){const r=(store.get("sbx_recent")||[]).filter(x=>x.addr!==D.addr);r.unshift(D);store.set("sbx_recent",r.slice(0,8));renderRecent();}
 function renderRecent(){const r=store.get("sbx_recent")||[];$("recent").innerHTML=r.map((x,i)=>`<button type="button" data-i="${i}">${esc(x.addr)}</button>`).join("");}
-$("recent").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=(store.get("sbx_recent")||[])[+b.dataset.i];if(!d)return;D=d;$("addr").value=d.addr;renderStores();calc();setStatus(`저장된 결과: ${d.addr} (${new Date(d.at).toLocaleString("ko-KR")}). 새로 찾으려면 분석하기.`);});
+$("recent").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=(store.get("sbx_recent")||[])[+b.dataset.i];if(!d)return;D=d;$("addr").value=d.addr;renderStores();calc();setStatus(`앞서 분석한 결과: ${d.addr} (${new Date(d.at).toLocaleString("ko-KR")}). 새로 찾으려면 분석하기.`);});
 
 // ---- 매장 입력 화면 ----
 function renderStores(){const el=$("stores");
