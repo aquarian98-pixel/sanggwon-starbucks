@@ -29,6 +29,7 @@ button{cursor:pointer}button:disabled{opacity:.55;cursor:default}
 .hero{margin:0 -16px;padding:18px 16px 16px;background:var(--g);color:#fff}
 @media(min-width:640px){.hero{margin:14px 0 0;border-radius:16px}}
 .hero h1{font-size:clamp(25px,6.6vw,34px);font-weight:800;letter-spacing:-.02em}
+.hero .hnote{margin:1.6em 0 0;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.16);border-left:4px solid #fff;color:#fff;font-size:14.5px;font-weight:800;line-height:1.55}
 .hero ol{margin:8px 0 0;padding-left:1.3em;font-size:13.5px;line-height:1.6;color:rgba(255,255,255,.92)}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px -16px 0;padding:0 16px}
 .chips::-webkit-scrollbar{display:none}.chips:empty{display:none}
@@ -142,7 +143,6 @@ h3.sm{font-size:15px;margin:16px 0 8px}
 </style>
 </head>
 <body>
-<p class="privacy" role="note">입력한 정보는 계산식으로만 사용되고 따로 저장되지 않습니다.  편집 중 페이지를 떠나는 경우에는 다시 초기화됩니다.</p>
 <header class="top"><div class="wrap">
  <form id="f" autocomplete="off" role="search">
   <input id="addr" type="text" enterkeyhint="search" placeholder="주소입력" aria-label="후보지 주소">
@@ -154,6 +154,7 @@ h3.sm{font-size:15px;margin:16px 0 8px}
  <div class="hero">
   <h1>스타벅스 후보지 매출예측</h1>
   <ol><li>후보지 주소와 조건 입력</li><li>인근 스타벅스 매장별 ADT·AT·딜리버스·평수·좌석 입력 (가장 최근 달)</li><li>후보지 예상 순매출·총매출</li><li>매장별 카니발(잠식) 예측과 반경 지도 그림 (500m·1km·2km 선택)</li></ol>
+  <p class="hnote" role="note">입력하신 정보는 계산식으로만 사용되고 따로 저장되지 않습니다.<br>편집 중 페이지를 떠나는 경우에는 다시 초기화됩니다.</p>
  </div>
  <div class="chips" id="recent"></div>
  <div id="status" role="status" aria-live="polite"></div>
