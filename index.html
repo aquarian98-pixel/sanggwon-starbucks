@@ -153,7 +153,7 @@ h3.sm{font-size:15px;margin:16px 0 8px}
 <main class="wrap">
  <div class="hero">
   <h1>스타벅스 후보지 매출예측</h1>
-  <ol><li>후보지 주소와 조건 입력</li><li>인근 스타벅스 매장별 ADT·AT·딜리버스·평수·좌석 입력 (가장 최근 달)</li><li>후보지 예상 순매출·총매출</li><li>매장별 카니발(잠식) 예측과 반경 지도 그림 (500m·1km·2km 선택)</li></ol>
+  <ol><li>후보지 주소와 조건 입력</li><li>인근 스타벅스 매장별 ADT·AT·딜리버스·평수·좌석 입력 (가장 최근 달)</li><li>후보지 예상 순매출·총매출</li><li>매장별 카니발(잠식) 예측과 반경 지도 그림 (300m·500m·1km·2km 선택)</li></ol>
   <p class="hnote" role="note">입력하신 정보는 계산식으로만 사용되고 따로 저장되지 않습니다.<br>편집 중 페이지를 떠나는 경우에는 다시 초기화됩니다.</p>
  </div>
  <div class="chips" id="recent"></div>
@@ -163,7 +163,7 @@ h3.sm{font-size:15px;margin:16px 0 8px}
   <h2 id="s1"><i>1</i>후보지 주소와 조건</h2>
   <p class="note">주소는 맨 위 입력창에서 검색. 조건은 바로 재계산.</p>
   <div class="box"><div class="ctrls">
-   <label><b>스타벅스 찾는 반경</b><select id="c_rad"><option value="500">500m</option><option value="1000">1km</option><option value="2000">2km</option></select></label>
+   <label><b>스타벅스 찾는 반경</b><select id="c_rad"><option value="300">300m</option><option value="500">500m</option><option value="1000">1km</option><option value="2000">2km</option></select></label>
    <label><b>매장 유형</b><select id="c_ty"></select></label>
    <label><b>평수 (평)</b><input id="c_py" type="number" inputmode="decimal" min="1" placeholder="예: 60"></label>
    <label><b>좌석 수</b><input id="c_seat" type="number" inputmode="numeric" min="0" placeholder="예: 90"></label>
